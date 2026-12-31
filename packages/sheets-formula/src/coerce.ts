@@ -12,13 +12,16 @@ export function numberToText(n: number): string {
   return String(Number(n.toPrecision(15)));
 }
 
+/** Commas may only group digits: in threes ("1,234,567") or the Indian way ("12,34,567"). */
+const GROUPED_DIGITS = /^[-+]?(\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})(\.\d*)?(e[-+]?\d+)?%?$/i;
+
 export function toNumber(value: Scalar | FormulaError): number | FormulaError {
   if (isError(value)) return value;
   if (typeof value === "number") return value;
   if (typeof value === "boolean") return value ? 1 : 0;
   if (value === null) return 0;
   const text = value.trim();
-  if (text === "") return VALUE_ERROR();
+  if (text === "" || (text.includes(",") && !GROUPED_DIGITS.test(text))) return VALUE_ERROR();
   const percent = text.endsWith("%");
   const n = Number((percent ? text.slice(0, -1) : text).replace(/,/g, ""));
   return Number.isNaN(n) ? VALUE_ERROR() : percent ? n / 100 : n;

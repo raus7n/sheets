@@ -1034,7 +1034,9 @@ export class BigSheetStore {
     const trimmed = text.trim();
     const style = previous?.style;
     if (trimmed === "") return style ? { style } : undefined;
-    const isNumber = /^[-+]?[\d,]*\.?\d+(e[-+]?\d+)?$/i.test(trimmed);
+    // Commas may only group digits (1,234,567 or 12,34,567): "1,5" stays text instead of becoming 15.
+    const grouped = !trimmed.includes(",") || /^[-+]?(\d{1,3}(,\d{3})+|\d{1,2}(,\d{2})*,\d{3})(\.|e|$)/i.test(trimmed);
+    const isNumber = grouped && /^[-+]?[\d,]*\.?\d+(e[-+]?\d+)?$/i.test(trimmed);
     const value = isNumber ? Number(trimmed.replace(/,/g, "")) : text;
     return { value, ...(style ? { style } : {}) };
   }
